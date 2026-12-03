@@ -68,3 +68,18 @@ Before cutting a branch or opening a PR, run the base-green check (`AGENTS.md` �
 "Base-green check"; project skills reference it as `.agents/skills/_shared/base-green.md`). A PR
 opened while the base tip is red must carry `⚠️ base-red inherited: #<issue>` in its body. To
 drain an accumulated red state (base tip + red PRs), use the `/sweep-reds` skill.
+
+## Code-intelligence tools — Claude Code specifics
+
+Operational refinement only (no project rules are added here). Claude Code sessions should **always** use:
+
+- **CodeGraph** (MCP server `codegraph` from the tracked `.mcp.json`; index in the gitignored `.codegraph/`):
+  prefer `codegraph_explore` / `codegraph_context` over grep/find sweeps for symbol lookup, callers and impact.
+- **Graphify** (`graphify-out/`, gitignored): for architecture/relationship questions run `graphify query "<q>"`,
+  `graphify path "<A>" "<B>"` or `graphify explain "<concept>"` before raw searches; run `graphify update .`
+  after code changes (AST-only, no API cost). Put this rule in every subagent prompt that explores code.
+- **claude-mem**: persistent cross-session memory; check it before re-litigating earlier decisions.
+
+Setup/refresh (idempotent): `bash scripts/dev/ensure-code-intel.sh --codegraph`. The `/.claude/` directory is
+gitignored in this repo by design, so the SessionStart hook and the `claude-mem@thedotmack` plugin entry live in
+the operator's local/user-level Claude settings, not in git.
